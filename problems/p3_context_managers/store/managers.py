@@ -5,14 +5,41 @@ each one has to become.
 """
 
 
+from contextlib import contextmanager
+
+
 class Transaction:
     def __init__(self, connection):
-        raise NotImplementedError
+        self.connection = connection
+
+    def __enter__(self):
+        self.connection.begin()
+        return self.connection
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        if exec_type is None:
+            self.connection.cmmit()
 
 
+@contextmanager
 def temporary_item(mapping, key, value):
-    raise NotImplementedError
+    existed = key in mapping
+    previous = mapping.get(key)
+
+    mapping[key] = value
+
+    try:
+        yield previous
+    finally:
+        if existed:
+            mapping[key] = previous
+        else:
+            mapping.pop(key, None)
 
 
+@contextmanager
 def ignoring(*exception_types):
-    raise NotImplementedError
+    try:
+        yield
+    except exception_types:
+        pass
